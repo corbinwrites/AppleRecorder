@@ -10,6 +10,7 @@ settings:
     CODE_SIGN_STYLE: Manual
     CODE_SIGN_IDENTITY: "-"          # CI overrides with the release cert (§20.2)
     PRODUCT_BUNDLE_IDENTIFIER: io.github.corbinwrites.AppleRecorder
+    ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
 packages:
   Core: { path: Packages/Core }
   Capture: { path: Packages/Capture }
