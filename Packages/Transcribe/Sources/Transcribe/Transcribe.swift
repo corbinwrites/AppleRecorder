@@ -1,4 +1,4 @@
-import AVFoundation
+@preconcurrency import AVFoundation
 import Foundation
 import Core
 import WhisperKit
@@ -48,14 +48,15 @@ public enum ChannelExtractor {
         if let selectedChannel { converter.channelMap = [NSNumber(value: selectedChannel)] }
         else { converter.downmix = true }
         let inputCapacity = AVAudioFrameCount(max(1, input.processingFormat.sampleRate.rounded()))
-        guard let inputBuffer = AVAudioPCMBuffer(pcmFormat: input.processingFormat, frameCapacity: inputCapacity) else {
+        guard let rawInputBuffer = AVAudioPCMBuffer(pcmFormat: input.processingFormat, frameCapacity: inputCapacity) else {
             throw TranscribeError.invalidAudioFormat
         }
+        nonisolated(unsafe) let inputBuffer = rawInputBuffer
         let outputCapacity = AVAudioFrameCount(17_024)
         var conversionError: NSError?
-        var inputReadError: (any Error)?
-        var endOfInput = false
-        var inputFramesRead: Int64 = 0
+        nonisolated(unsafe) var inputReadError: (any Error)?
+        nonisolated(unsafe) var endOfInput = false
+        nonisolated(unsafe) var inputFramesRead: Int64 = 0
         var status: AVAudioConverterOutputStatus = .haveData
         while status != .endOfStream {
             guard let outputBuffer = AVAudioPCMBuffer(pcmFormat: output.processingFormat, frameCapacity: outputCapacity) else {

@@ -57,28 +57,29 @@ final class StreamedMonoReader {
               let channel = output.floatChannelData?[0] else { throw CenteredMixError.invalidFormat }
         readError = nil
         var conversionError: NSError?
-        let status = converter.convert(to: output, error: &conversionError) { [weak self] requested, inputStatus in
-            guard let self, !self.ended else { inputStatus.pointee = .endOfStream; return nil }
-            let remaining = max(Int64(0), self.file.length - self.file.framePosition)
+        nonisolated(unsafe) let reader = self
+        let status = converter.convert(to: output, error: &conversionError) { requested, inputStatus in
+            guard !reader.ended else { inputStatus.pointee = .endOfStream; return nil }
+            let remaining = max(Int64(0), reader.file.length - reader.file.framePosition)
             guard remaining > 0 else {
-                self.ended = true
+                reader.ended = true
                 inputStatus.pointee = .endOfStream
                 return nil
             }
             let capacity = min(max(AVAudioFrameCount(1), requested), AVAudioFrameCount(remaining))
-            guard let input = AVAudioPCMBuffer(pcmFormat: self.file.processingFormat, frameCapacity: capacity) else {
+            guard let input = AVAudioPCMBuffer(pcmFormat: reader.file.processingFormat, frameCapacity: capacity) else {
                 inputStatus.pointee = .noDataNow
                 return nil
             }
             do {
-                try self.file.read(into: input, frameCount: capacity)
+                try reader.file.read(into: input, frameCount: capacity)
             } catch {
-                self.readError = error
+                reader.readError = error
                 inputStatus.pointee = .noDataNow
                 return nil
             }
             if input.frameLength == 0 {
-                self.ended = true
+                reader.ended = true
                 inputStatus.pointee = .endOfStream
                 return nil
             }
