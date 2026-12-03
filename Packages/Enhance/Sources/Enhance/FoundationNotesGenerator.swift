@@ -84,7 +84,7 @@ public struct FoundationNotesGenerator: NotesGenerator {
     }
 
     private static func map(_ error: any Error) -> GeneratorError {
-        #if compiler(>=6.3)
+        #if compiler(>=6.4)
         if #available(macOS 27.0, *) {
             if let modelError = error as? LanguageModelError {
                 switch modelError {
