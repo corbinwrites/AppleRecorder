@@ -159,7 +159,16 @@ import CoreTestSupport
         #expect(generator.finalizeInputs.count == 1)
         #expect(generator.mergeInputs.count >= 2)
         for batch in generator.mergeInputs {
-            let input = batch.flatMap { $0.topics + $0.decisions + $0.actionItems + $0.questions + $0.keyPoints }.joined(separator: "\n")
+            let lines: [String] = batch.flatMap { item -> [String] in
+                var items: [String] = []
+                items.append(contentsOf: item.topics)
+                items.append(contentsOf: item.decisions)
+                items.append(contentsOf: item.actionItems)
+                items.append(contentsOf: item.questions)
+                items.append(contentsOf: item.keyPoints)
+                return items
+            }
+            let input = lines.joined(separator: "\n")
             #expect(try await CharTokenCounter().tokens(in: input) <= TokenBudget().chunkTokens)
         }
     }
