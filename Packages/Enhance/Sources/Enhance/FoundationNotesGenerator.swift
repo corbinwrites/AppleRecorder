@@ -84,6 +84,7 @@ public struct FoundationNotesGenerator: NotesGenerator {
     }
 
     private static func map(_ error: any Error) -> GeneratorError {
+        #if compiler(>=6.3)
         if #available(macOS 27.0, *) {
             if let modelError = error as? LanguageModelError {
                 switch modelError {
@@ -104,6 +105,7 @@ public struct FoundationNotesGenerator: NotesGenerator {
                 }
             }
         }
+        #endif
         if let error = error as? LanguageModelSession.GenerationError {
             return switch error {
             case .exceededContextWindowSize: GeneratorError.contextExceeded
